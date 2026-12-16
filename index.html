@@ -3,12 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>SomaFlo — питание, тренировки и самочувствие</title>
   <meta name="description" content="SomaFlo — питание, тренировки, сон и самочувствие в одном приложении. Nutrition, workouts, sleep and well-being in one app.">
   <meta name="theme-color" content="#0f141e">
   <meta property="og:title" content="SomaFlo">
   <meta property="og:description" content="Питание, тренировки, сон и самочувствие в одном приложении.">
-  <meta property="og:image" content="icon.svg">
+  <meta property="og:type" content="website">
+  <!-- 1200x630 PNG: previews do not show SVG. Source: scripts/site_og_card.html. Make the URL absolute
+       once the site domain is fixed (OpenGraph wants an absolute address). -->
+  <meta property="og:image" content="og-image.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="SomaFlo">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <script src="lang.js" defer></script>
