@@ -33,7 +33,7 @@
        language with <h2> sections, <p> paragraphs and <li> items, or update the parser and its test. -->
   <div class="doc" data-l="ru" id="ru">
     <div class="head"><img src="icon.svg" alt=""><h1>Политика конфиденциальности</h1></div>
-    <p class="date">Действует с 16 декабря 2026 года.</p>
+    <p class="date">Действует с 26 декабря 2026 года.</p>
     <article>
 
     <p>Здесь описано, какие данные собирает приложение SomaFlo для Android, зачем и где они хранятся. Владелец и оператор данных — разработчик приложения SomaFlo. По любым вопросам о данных пишите на <a href="mailto:seekerlight.work@gmail.com">seekerlight.work@gmail.com</a>.</p>
@@ -53,7 +53,12 @@
     <ul>
       <li>Карточка профиля: имя, фото, код приглашения. Найти вас по имени можно, только если вы сами откроете карточку для поиска.</li>
       <li>Посты, фото, комментарии, реакции и список друзей видны другим людям в зависимости от выбранной видимости поста (по умолчанию — только друзьям).</li>
-      <li>Жалобы на посты и комментарии рассматриваются модераторами; содержимое, на которое пожаловались несколько человек, скрывается.</li>
+      <li>Программы тренировок и рецепты: всё, что вы создали, закрыто, пока вы сами не отметите это «Публичным». Публичная программа или рецепт (название, содержание, фото рецепта) и имя автора видны пользователям SomaFlo в вашем профиле и по ссылке; их можно оценить, прокомментировать и забрать себе копию. Ваши тренировки по программе не публикуются. Закрыть публикацию можно в любой момент; копии, которые люди уже забрали, у них останутся.</li>
+      <li>Оценки и отзывы: отзыв виден вместе с вашим именем, фото профиля и оценкой. Автор программы или рецепта получает уведомление о том, кто и как его оценил.</li>
+      <li>Числа в профиле: количество друзей и стрик видят ваши друзья, а если карточка открыта для поиска — все пользователи. Тренировки за месяц, средний объём за неделю и рекорды в жиме лёжа и приседе видят только друзья.</li>
+      <li>Ссылка и QR-код профиля содержат только код приглашения или номер аккаунта. Страница по ссылке не показывает имя и другие данные: профиль открывается в приложении у того, кто вошёл в аккаунт.</li>
+      <li>Продукты со штрихкодом: если вы оставили включённым «Добавить в общую базу», название, бренд и КБЖУ видят другие пользователи, но без указания автора. Фото этикетки распознаётся на телефоне; для таких продуктов оно хранится в закрытом хранилище, доступно только вам и модераторам и удаляется после проверки, самое позднее через 180 дней.</li>
+      <li>Жалобы на посты, комментарии, программы, рецепты и отзывы рассматриваются модераторами; содержимое, на которое пожаловались несколько человек, скрывается.</li>
       <li>Вы можете заблокировать человека: он перестанет видеть вас, а вы — его.</li>
     </ul>
 
@@ -70,7 +75,7 @@
     <ul>
       <li><b>Supabase</b> — хранение аккаунта и данных, серверы в ЕС (Ирландия).</li>
       <li><b>Groq</b> — обработка запросов ИИ-тренера, распознавания блюд по фото и разбора текста еды.</li>
-      <li><b>Google</b> — вход через Google, Firebase Cloud Messaging и генерация фото рецептов (Gemini API).</li>
+      <li><b>Google</b> — вход через Google, Firebase Cloud Messaging, генерация фото рецептов и проверка продуктов, данные которых у пользователей разошлись (Gemini API): передаются варианты КБЖУ и фото этикеток без сведений об авторе, Google может использовать их для улучшения своих продуктов.</li>
       <li><b>Brevo</b> — отправка писем с кодами подтверждения и сброса пароля.</li>
       <li><b>Open Food Facts</b> — поиск продукта по штрихкоду: наш сервер передаёт только номер штрихкода.</li>
     </ul>
@@ -99,7 +104,7 @@
   </div>
   <div class="doc" data-l="en" id="en">
     <div class="head"><img src="icon.svg" alt=""><h1>Privacy Policy</h1></div>
-    <p class="date">Effective December 16, 2026.</p>
+    <p class="date">Effective December 26, 2026.</p>
     <article>
 
     <p>This policy explains what data the SomaFlo Android app collects, why, and where it is stored. The data controller is the developer of SomaFlo. For any question about your data, write to <a href="mailto:seekerlight.work@gmail.com">seekerlight.work@gmail.com</a>.</p>
@@ -119,7 +124,12 @@
     <ul>
       <li>Profile card: name, photo, invite code. People can find you by name only if you make your card searchable.</li>
       <li>Posts, photos, comments, reactions and your friends list are visible to others according to the post visibility you choose (friends only by default).</li>
-      <li>Reports on posts and comments are reviewed by moderators; content reported by several people is hidden.</li>
+      <li>Training programs and recipes: everything you create is private until you mark it “Public”. A public program or recipe (title, content, recipe photo) and its author’s name are visible to SomaFlo users in your profile and by its link; they can rate it, comment on it and take a copy. Your workouts by the program are not published. You can make it private at any time; copies people have already taken stay with them.</li>
+      <li>Ratings and reviews: a review is shown with your name, profile photo and rating. The author of the program or recipe is notified who rated it and how.</li>
+      <li>Numbers in the profile: the number of friends and the streak are visible to your friends, and to all users if your card is searchable. Workouts per month, average weekly volume and the bench press and squat records are visible to friends only.</li>
+      <li>The link and the QR code of a profile contain only the invite code or the account number. The page behind the link shows no name or other data: the profile opens in the app for a signed-in person.</li>
+      <li>Products with a barcode: if you leave “Add to the shared catalog” on, other users see the name, brand and nutrition values, but not who added them. The label photo is read on your phone; for such products it is kept in private storage, only you and moderators can see it, and it is deleted after the check, within 180 days at the latest.</li>
+      <li>Reports on posts, comments, programs, recipes and reviews are reviewed by moderators; content reported by several people is hidden.</li>
       <li>You can block a person: they stop seeing you, and you stop seeing them.</li>
     </ul>
 
@@ -136,7 +146,7 @@
     <ul>
       <li><b>Supabase</b> — account and data storage, servers in the EU (Ireland).</li>
       <li><b>Groq</b> — inference for the AI assistant, meal photo recognition and food entry parsing.</li>
-      <li><b>Google</b> — Sign in with Google, Firebase Cloud Messaging and recipe photo generation (Gemini API).</li>
+      <li><b>Google</b> — Sign in with Google, Firebase Cloud Messaging, recipe photo generation and the check of products users disagree about (Gemini API): nutrition variants and label photos are sent without their author, and Google may use them to improve its products.</li>
       <li><b>Brevo</b> — sending email verification and password reset codes.</li>
       <li><b>Open Food Facts</b> — product lookup by barcode: our server sends only the barcode number.</li>
     </ul>
