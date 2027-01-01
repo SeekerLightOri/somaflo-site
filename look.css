@@ -131,3 +131,9 @@ main,#pts{transition:opacity .25s ease}.hop main,.hop #pts{opacity:0}
 .nr{display:none}.wd,.nr{font-style:normal}@media(max-aspect-ratio:23/20){.say .ln_+.ln_:before{content:" "}.wd{display:none}.nr{display:inline}.say{padding-top:84px}.say h2{font-size:min(8.9vw,5.2vh,64px)}.say .ln_{display:inline;white-space:normal}.say .ln_ i{display:inline}.say p{margin:6px 0 10px;line-height:1.4}#opt{display:none}.main{height:44px;padding:0 20px;border-radius:15px;font-size:15px}}
 @media(max-aspect-ratio:23/20){#end:after{height:min(55vh,500px)}}
 @media(max-aspect-ratio:23/20){.t.pick .dishes{justify-content:center}.t.pick .dishes img{width:var(--tw,84px)}}
+/* the channel: the only thing that can be done today, so it is the brightest button */
+a.shop.tg{background:#e9eff7;color:#0f1722}a.shop.tg:hover{background:#fff}.shop.tg small{color:#42526a}.soc i{opacity:.45}
+html:not([data-lang=ru]) .shop.tg{display:none}
+@media(min-aspect-ratio:23/20){html[data-lang=ru] .shops{flex-wrap:nowrap;width:max-content}}
+@media(max-aspect-ratio:23/20){html[data-lang=ru] .shops{display:grid;grid-template-columns:auto auto;width:max-content}.shop.tg{grid-column:1/-1;justify-content:center}}
+html[data-lang=ru] .t .soc{display:none}
