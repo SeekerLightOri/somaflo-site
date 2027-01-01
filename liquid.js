@@ -31,7 +31,7 @@ float shape(int i,vec3 p){float R=length(p);
  if(i==3){vec2 h=p.xy+vec2(.07,0.);float a=length(h)-.36,b=length(h-vec2(.2,.075))-.28,e=smax(a,-b,.03);vec2 w=vec2(e+.125,abs(p.z)*.92);float d=(length(max(w,0.))+min(max(w.x,w.y),0.)-.125)*.9;vec3 u=vec3(p.xy,abs(p.z));
   d=smax(d,-(length(u-vec3(-.3,.06,.175))-.085),.022);d=smax(d,-(length(u-vec3(-.215,-.17,.165))-.07),.02);d=smax(d,-(length(u-vec3(-.2,.215,.155))-.055),.016);d=smax(d,-(length(u-vec3(-.335,-.085,.125))-.036),.012);d=smax(d,-(length(u-vec3(-.09,-.27,.14))-.045),.014);return smax(d,-(length(u-vec3(-.265,.155,.135))-.026),.01);}
  if(i==4){float d=cap(p,vec3(0.,-.2,0.),vec3(0.,.1,0.),.144);float c=max(cap(p,vec3(0.,-.1,0.),vec3(0.,.2,0.),.1525),-p.y-.006);c=smax(c,-(length(vec2(length(p.xz)-.156,p.y-.03))-.0055),.004);return min(d,c);}
- if(i==5)return rbox(p,vec3(.2423,.5119,.014),.0135)+max(0.,length(max(abs(p.xy)-vec2(.1715,.4411),0.))-.0708);
+ /* the phone: the same outline as the real one that takes over, with a soft edge */if(i==5){vec2 h=abs(p.xy)-vec2(.1715,.4411);float o=length(max(h,0.))+min(max(h.x,h.y),0.)-.0708;vec2 w=vec2(o+.012,abs(p.z)-.005);return length(max(w,0.))+min(max(w.x,w.y),0.)-.012;}
  if(i==7)return min(block(p),steel(p));
  return 9.;}
 vec3 la(vec3 p){vec3 q=Ma*(p-Ca.xyz)/Ca.w;q.y=-q.y;return q;}vec3 lb(vec3 p){vec3 q=Mb*(p-Cb.xyz)/Cb.w;q.y=-q.y;return q;}
@@ -106,7 +106,7 @@ void main(){vec2 uv=(vec2(gl_FragCoord.x,-gl_FragCoord.y)*Px+vec2(-V.x,V.y)*.5)/
   vec3 rf=env(reflect(d,n),m.x);float oc=mix(.35,1.,ao)*mix(.45,1.,sd);vec3 f0=mix(vec3(.045),base,m.y);vec3 fr=f0+(max(vec3(1.-m.x),f0)-f0)*F;c=dif*(1.-m.y*.92)+rf*fr*oc*mix(1.,1.25,m.y)*(1.+.8*(1.-m.y)*(1.-m.x));
   c+=mix(base,vec3(.45,.65,1.),.45)*pow(1.-nv,3.)*.22*ao*(1.-m.y);if(abs(ga)>.01){bool A=ga>0.;mat3 M;if(A)M=Ma;else M=Mb;/* flip y on both sides: inside, the world looks up too */mat3 F2=mat3(1.,0.,0.,0.,-1.,0.,0.,0.,1.);M=F2*M*F2;vec3 f=vec3(1.,-1.,1.);vec4 v=glass(A?Ia:Ib,A?qa:qb,M*(d*f),M*(n*f),M,normalize(La*f),pw/max(A?Ca.w:Cb.w,.1),(A?Pa[2]:Pb[2])*1.05);ga=abs(ga);c=mix(c,v.rgb,ga);op=mix(1.,v.a,ga);}c=c/(1.+max(vec3(0.),c-.75)*.45);c=pow(max(c,0.),vec3(.86));
   /* the last thing the liquid becomes is glass with the real screen on it */
-  float ph=Ib==5?smoothstep(.8,.96,K):Ia==5?1.-smoothstep(.0,.15,K):0.;if(ph>0.)c=mix(c,screen(Ib==5?qb:qa),ph);
+  float ph=Ib==5?smoothstep(.7,.87,K):Ia==5?1.-smoothstep(.0,.15,K):0.;if(ph>0.)c=mix(c,screen(Ib==5?qb:qa),ph);
   c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9,78.2)))*43758.5)-.5)*.022*(1.-ph);o=o*(1.-al*op)+vec4(c,op)*al;}
  gl_FragColor=o*Al;}`;
 const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o},pr=gl.createProgram(),f=sh(35632,fs);gl.attachShader(pr,sh(35633,"attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}"));gl.attachShader(pr,f);
@@ -117,7 +117,7 @@ const ready=()=>{if(ok)return ok>0;if(par&&!gl.getProgramParameter(pr,par.COMPLE
  tex=gl.createTexture();gl.bindTexture(3553,tex);gl.texImage2D(3553,0,6408,1,1,0,6408,5121,new Uint8Array([15,20,30,255]));const im=new Image();im.onload=()=>{gl.bindTexture(3553,tex);gl.texImage2D(3553,0,6408,6408,5121,im);for(const[k,v]of[[10242,33071],[10243,33071],[10241,9729],[10240,9729]])gl.texParameteri(3553,k,v)};im.src="img/home.webp";ok=1;return true};
 const hex=(h)=>[1,3,5].map(i=>Math.pow(parseInt(h.slice(i,i+2),16)/255,1.25)),P=(...a)=>new Float32Array(a.flatMap(hex));
 /* accent, deep, main, light */
-const PAL=[P("#a878f2","#2c68a6","#45bd97","#b9f5cf"),P("#2f7f8f","#14604f","#4fce98","#d0f7b8"),P("#8c4a9c","#a8453f","#ff9c6a","#ffdcae"),P("#3f6fd0","#4a3fa8","#a48ff4","#e0d2ff"),P("#5a55c8","#8a3f94","#e385d0","#ffd0e8"),P("#26324a","#1a2334","#2c3b52","#5b708f"),P("#26324a","#1a2334","#2c3b52","#5b708f"),P("#5f6fd8","#1d5a6c","#4cc79c","#b9f5cf")];
+const PAL=[P("#a878f2","#2c68a6","#45bd97","#b9f5cf"),P("#2f7f8f","#14604f","#4fce98","#d0f7b8"),P("#8c4a9c","#a8453f","#ff9c6a","#ffdcae"),P("#3f6fd0","#4a3fa8","#a48ff4","#e0d2ff"),P("#5a55c8","#8a3f94","#e385d0","#ffd0e8"),P("#1b2540","#131a28","#1d2a3c","#4c6f8c"),P("#1b2540","#131a28","#1d2a3c","#4c6f8c"),P("#5f6fd8","#1d5a6c","#4cc79c","#b9f5cf")];
 /* the liquid cannot fill its object to the ring: there is air for the drops */
 const SIZE=[1,.98,.98,.98,.98,1,1,.94],SEG=[1,1,4,1,3,1,1,1];
 const mat=([x,y,z=0])=>{const a=Math.cos(x),b=Math.sin(x),c1=Math.cos(y),d=Math.sin(y),e=Math.cos(z),f=Math.sin(z);/* the turned object seen from inside: the transposed matrix, by columns */return[c1*e,-c1*f,d,a*f+b*d*e,a*e-b*d*f,-b*c1,b*f-a*d*e,b*e+a*d*f,a*c1]};
@@ -128,12 +128,12 @@ const ds=new Float32Array(N*4),SL={a:0,v:0,y:null,t:0,w:0};
 /* the liquid in the glass apple: a pendulum pushed by every turn of the apple and by the cursor */
 const slosh=(t,y,mv,kt)=>{const dt=Math.min(.05,Math.max(0,t-SL.t));SL.t=t;if(SL.y===null)SL.y=y;const dy=clamp(y-SL.y,-.5,.5);SL.y=y;SL.v+=dy*3.2+mv*dt*.012+(kt<dt*1.5?.9:0);SL.v+=(-SL.a*42-SL.v*2.1)*dt;SL.a=clamp(SL.a+SL.v*dt,-.42,.42);SL.w+=(Math.min(1.6,Math.abs(SL.v)*.9)-SL.w)*Math.min(1,dt*4);return SL.a+Math.sin(t*1.1)*.03};
 
-return{get ready(){return ready()},get part(){return q},less(){q=Math.max(.5,q*.8)},
+return{get ready(){return ready()},get part(){return q},less(k=.8){q=Math.max(.4,q*k)},
  draw(g,t,poses,al,mouse){const dp=Math.min(devicePixelRatio||1,2),W=innerWidth,H=innerHeight,res=Math.min((dp>1.4?dp*.78:1.3)*q,Math.sqrt(7e6/(W*H)))/* a browser silently shrinks a canvas that is too big */,w=Math.round(W*res),h=Math.round(H*res);if(c.width!==w||c.height!==h){c.width=w;c.height=h;gl.viewport(0,0,w,h);blank=true}
   const i=clamp(Math.floor(g),0,6);let k=clamp(g-i);if(k>.9985)k=1;if(k<.0015)k=0;/* nothing between the screens and the lock */if(al<.01||g>5.02&&g<6.02){if(!blank||c.dirty){gl.disable(3089);gl.clear(16384);blank=true;c.dirty=0}return}if(window.__dry)return;
   const A=poses[i],B=poses[i+1],U=poses[0].s;for(const o of[A,B]){o.cx=(o.x-W/2)/U;o.cy=(o.y-H/2)/U}const none=i===6,to6=i===5;if(none){A.cx=B.cx;A.cy=(H*.5+80)/U;A.s=U*.4}
   /* the old object shrinks while it runs out, the new one swells while the drops arrive */
-  const go=none?0:1-st(k,.04,.56),come=st(k,.4,.94),sa=A.s/U*SIZE[i]*(none?0:Math.pow(go,.8)),sb=to6?0:B.s/U*SIZE[i+1]*Math.pow(come,.8),m=Math.sin(Math.PI*k),e=st(k,.1,.9),pull=(1-go)*.34,push=(1-come)*.3,ax=mix(A.cx,B.cx,pull),ay=mix(A.cy,B.cy,pull)-m*.03,bx=mix(B.cx,A.cx,push),by=mix(B.cy,A.cy,push)+m*.03;
+  const go=none?0:1-st(k,.04,.56),come=st(k,.4,.94),sa=A.s/U*SIZE[i]*(none?0:Math.pow(go,.8)),sb=to6?0:B.s/U*SIZE[i+1]*Math.pow(come,.8)/* its glass is nearer to the eye than the flat real one */*(i+1===5?1-.017*B.s/U/Math.max(1700/U,2.2):1),m=Math.sin(Math.PI*k),e=st(k,.1,.9),pull=(1-go)*.34,push=(1-come)*.3,ax=mix(A.cx,B.cx,pull),ay=mix(A.cy,B.cy,pull)-m*.03,bx=mix(B.cx,A.cx,push),by=mix(B.cy,A.cy,push)+m*.03;
   const sv=(mouse.sv||0)/U,gw=clamp((i===1?1-st(k,.05,.3):0)+(i===0||i===6?st(k,.7,.95):0));let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const box=(x,y,r)=>{x0=Math.min(x0,x-r);x1=Math.max(x1,x+r);y0=Math.min(y0,y-r);y1=Math.max(y1,y+r)};if(sa>.02)box(ax,ay,sa*.62);if(sb>.02)box(bx,by,sb*.62);if(A.f!==undefined&&k<.35)box(A.cx,A.cy,A.s/U*.52);if(B.f!==undefined&&k>.65)box(B.cx,B.cy,B.s/U*.52);
   for(let n=0;n<N;n++){const s=S[n],a=rest_(none?6:i,n,t,A,U),b=rest_(i+1,n,t,B,U),kk=clamp(k*1.55-n/N*.55),v=kk*kk*(3-2*kk),u=Math.sin(Math.PI*v),big=.036+.05*s.r,d=[];
    /* they leave from inside the object, swing out and dive into the next one */const sx=mix(a[0],A.cx+Math.cos(s.a)*.14,st(k,0,.25)),sy=mix(a[1],A.cy+Math.sin(s.a)*.14,st(k,0,.25)),ex=mix(B.cx+Math.cos(s.a+2)*.13,b[0],st(k,.78,1)),ey=mix(B.cy+Math.sin(s.a+2)*.13,b[1],st(k,.78,1)),an=s.a+t*.5+v*3.4*s.w;
