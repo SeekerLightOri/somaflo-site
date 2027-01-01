@@ -8,9 +8,19 @@ const KC=T("ккал","kcal"),JAR=ico('<path d="M17 3H7c-.55 0-1 .45-1 1s.45 1 1
 const nf=(v)=>Math.round(v).toLocaleString("ru-RU");
 const ok='<svg class="ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#5ed5a8"/><path d="m7 12.500 3.500 3.500L17 9" fill="none" stroke="#0f141e" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const seg=(k,a,b)=>clamp((k-a)/(b-a));
+/* the dishes of the photo demo: name, weight, kcal and the place on the photo */
+const DISHES=[{n:["Курица с овощами","Chicken, vegetables"],m:[57,12,15],l:[["Куриная грудка","Chicken breast",180,297,34,48],["Овощи гриль","Grilled vegetables",150,90,66,24],["Помидоры черри","Cherry tomatoes",60,11,80,54]]},
+ {n:["Лосось с рисом","Salmon with rice"],m:[42,22,34],l:[["Лосось","Salmon",160,330,52,44],["Чёрный рис","Black rice",120,150,36,62],["Спаржа","Asparagus",90,20,76,66]]},
+ {n:["Боул с авокадо","Avocado bowl"],m:[37,28,17],l:[["Лосось","Salmon",120,247,54,50],["Авокадо","Avocado",80,128,26,40],["Брокколи и бобы","Broccoli, edamame",110,95,76,68]]}];
 const SIDE={
-lunch:{w:340,html:`<h3>${T("Обед","Lunch")}<em><i data-v="k">0</i> ${KC}</em></h3>${[[T("Куриная грудка","Chicken breast"),150,248],[T("Гречка","Buckwheat"),220,242],[T("Салат с маслом","Salad with oil"),160,150]].map(([n,g,k])=>`<div class="li"><span>${n}</span><small>${g} ${T("г","g")}</small><b>${k}</b></div>`).join("")}`,
- at(e,k){const v=[248,242,150],l=e.querySelectorAll(".li");let s=0;v.forEach((x,i)=>{const q=seg(k,.06+i*.13,.17+i*.13);s+=x*q;l[i].style.opacity=.12+.88*q;l[i].style.transform=`translateX(${(1-q)*22}px)`});e.querySelector("[data-v=k]").textContent=nf(s)}},
+lunch:{w:340,live:false,i:0,t0:0,picked:false,html:`<div class="shot"><img alt=""><u></u>${'<s></s>'.repeat(3)}</div><h3><span data-v="n"></span><em><i data-v="k">0</i> ${KC}</em></h3>${'<div class="li"><span></span><small></small><b></b></div>'.repeat(3)}<div class="bgu"><small>${T("Белки","Protein")} <b></b></small><small>${T("Жиры","Fat")} <b></b></small><small>${T("Углеводы","Carbs")} <b></b></small></div>`,
+ pick(i){this.i=i;this.t0=performance.now();this.live=this.picked=true;},
+ at(e,k){const d=DISHES[this.i],en=document.documentElement.dataset.lang==="en",L=en?1:0;if(this.live){k=.14+(performance.now()-this.t0)/1000*.17;if(k>=.5)this.live=false}else k=this.picked?1:0;
+  const key=this.i+"/"+L;if(e.dataset.key!==key){e.dataset.key=key;e.querySelector(".shot img").src=`img/dish-${this.i+1}.webp`;e.querySelector("[data-v=n]").textContent=d.n[L];e.querySelectorAll("s").forEach((x,n)=>{x.style.left=d.l[n][4]+"%";x.style.top=d.l[n][5]+"%"});e.querySelectorAll(".li").forEach((x,n)=>{x.children[0].textContent=d.l[n][L];x.children[1].textContent=d.l[n][2]+(en?" g":" г");x.children[2].textContent=d.l[n][3]})}
+  const q=seg(k,.16,.36),u=e.querySelector(".shot u");u.style.transform=`translateY(${(q*190-60).toFixed(1)}px)`;u.style.opacity=clamp(Math.min(q*12,(1-q)*8));let s=0;
+  e.querySelectorAll(".li").forEach((x,n)=>{const a=seg(k,.32+n*.04,.38+n*.04);s+=d.l[n][3]*a;x.style.opacity=a;x.style.transform=`translateX(${(1-a)*18}px)`});
+  e.querySelectorAll("s").forEach((x,n)=>{const a=seg(q,d.l[n][5]/100,d.l[n][5]/100+.12);x.style.opacity=a;x.style.transform=`scale(${.3+.7*out(a)})`});
+  const z=seg(k,.32,.47);e.querySelector("h3").style.opacity=seg(k,.31,.34);e.querySelector("[data-v=k]").textContent=nf(s);e.querySelectorAll(".bgu b").forEach((x,n)=>{x.textContent=Math.round(d.m[n]*z)+(en?" g":" г")})}},
 bench:{w:340,html:`<h3>${T("Жим штанги лёжа","Barbell bench press")}<em data-v="t">1:30</em></h3><div class="sets">${[10,9,8].map(r=>`<div class="set"><b>80 ${T("кг","kg")}</b><span>× ${r}</span><i>${ok}</i></div>`).join("")}</div>`,
  at(e,k){e.querySelectorAll(".set i").forEach((x,i)=>{const q=seg(k,.24+i*.18,.32+i*.18);x.style.setProperty("--q",q);x.style.transform=`scale(${.7+.3*q})`});const f=((k-.32)/.18%1+1)%1,s=k<.32||k>.68?90:Math.round(90*(1-f));e.querySelector("[data-v=t]").textContent=`${s/60|0}:${String(s%60).padStart(2,"0")}`}},
 sleep:{w:232,html:`<div class="rw">${RING("#a48ff4",96,IC.moon,"","r")}<div><b>${T("Сон","Sleep")}</b><small><b data-v="h"></b> / ${T("8 ч","8 h")}</small></div></div>`,

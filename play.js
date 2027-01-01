@@ -1,0 +1,14 @@
+/* Things to try: a dish for the photo, and a set on the screen of the workout. */
+document.addEventListener("click",e=>{const b=e.target.closest("[data-dish]");if(!b)return;SIDE.lunch.pick(+b.dataset.dish);for(const x of document.querySelectorAll("[data-dish]"))x.setAttribute("aria-pressed",x===b)});
+/* the picture is the real screen with two sets done; the rows, the totals and the rest timer lie over it */
+const PLAY=(()=>{const box=document.querySelectorAll("#deck .phone")[1],w=document.createElement("div");w.className="wk";
+ const sets=[{y:400,v:640,r:120},{y:638,v:700,r:90},{y:676,v:700,r:90},{y:714,v:560,r:90}];
+ w.innerHTML=`<p class="w1"></p><p class="w2"></p><div class="w3"><i></i></div><p class="w4"></p><p class="w5"></p>${sets.map((s,i)=>`<button type="button" class="row" style="top:${s.y}px;--r:${-i*36}px" aria-pressed="false"><i></i></button>`).join("")}<div class="rest"><svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="21.500"/><circle cx="23" cy="23" r="21.500" pathLength="100" transform="rotate(-90 23 23)"/></svg><b></b><button type="button" class="m15" aria-label="\u221215"></button><button type="button" class="p15" aria-label="+15"></button><button type="button" class="nx" aria-label="Пропустить отдых, skip the rest"></button></div>`;
+ box.append(w);const q=(s)=>w.querySelector(s),rows=[...w.querySelectorAll(".row")],rest=q(".rest"),ring=rest.querySelectorAll("circle")[1],done=[0,0,0,0];
+ let left=72,all=120,time=23*60+41,shown="",front=false;const mm=(s)=>`${String(s/60|0).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`;
+ const totals=()=>{let v=1520,n=2;sets.forEach((s,i)=>{if(done[i]){v+=s.v;n++}});const ex=+!!done[0]+ +!!(done[1]&&done[2]&&done[3]);q(".w1").innerHTML=`Упражнения: ${ex} из 2<u></u>Сеты: ${n} из 6`;q(".w2").textContent=Math.round(n/6*100)+"%";q(".w3 i").style.width=n/6*100+"%";q(".w5").textContent=Math.floor(v/1000)+"\u2009"+String(v%1000).padStart(3,"0")+" кг"};
+ const clock=()=>{const a=Math.ceil(left),s=a+"/"+Math.floor(time);if(s!==shown){shown=s;rest.querySelector("b").textContent=mm(a);q(".w4").textContent=mm(Math.floor(time))}ring.setAttribute("stroke-dasharray",clamp(left/all)*100+" 100");rest.classList.toggle("gone",left<=0)};
+ rows.forEach((b,i)=>{b.setAttribute("aria-label",`Отметить подход ${i+1}, tick set ${i+1}`);b.addEventListener("click",()=>{done[i]^=1;b.setAttribute("aria-pressed",!!done[i]);w.classList.add("used");totals();if(done[i]){left=all=sets[i].r;rest.classList.remove("hit");void rest.offsetWidth;rest.classList.add("hit")}clock()})});
+ q(".m15").addEventListener("click",()=>{left=Math.max(0,left-15);clock()});q(".p15").addEventListener("click",()=>{left+=15;all=Math.max(all,left);clock()});q(".nx").addEventListener("click",()=>{left=0;clock()});
+ totals();clock();w.inert=true;
+ return{step(dt,on){if(on!==front){front=on;w.inert=!on;w.classList.toggle("live",on)}if(!on)return;time+=dt;left=Math.max(0,left-dt);clock()}}})();
