@@ -1,6 +1,10 @@
 /* Scroll drives one number: which object the liquid forms and which screen is in front. */
 const CH=[...document.querySelectorAll("#stage .t")],stage=$("#stage"),tour=$("#tour"),deck=$("#deck"),phones=[...deck.children],cardsS=$("#cards"),endS=$("#end"),PH=5;
-const phoneMode=()=>innerWidth<820&&innerWidth<innerHeight;
+/* one column when the window is not clearly wider than tall: the same query as in look.css */
+const STACK=matchMedia("(max-aspect-ratio:23/20)"),phoneMode=()=>STACK.matches;
+/* free room for the object: under the header and, in one column, above the text */
+const room={top:76,text:0,end:0};function measure(){room.top=innerHeight<=560&&!phoneMode()?56:76;room.text=Math.min(...CH.map(c=>c.offsetTop));room.end=endS.querySelector(".t").offsetTop;
+ const q=document.documentElement.style;q.setProperty("--ct",(room.text-room.top)+"px")}
 /* small cards beside the objects: the scroll counts for them */
 const side=[...document.querySelectorAll("[data-card]")].map((h,n)=>{const c=SIDE[h.dataset.card],e=document.createElement("div");e.className="card";e.style.width=c.w+"px";e.innerHTML=c.html;h.append(e);return{el:h,card:e,c,at:n+1,s:new Spring(0,1.6,.75),v:-1}});
 const FIELD=[
@@ -28,10 +32,10 @@ for(const el of[stage,endS])el.addEventListener("pointerdown",e=>{if(e.button||c
 addEventListener("pointermove",e=>{const o=spin.on;if(!o||o.id!==e.pointerId)return;spin.vy=clamp((e.clientX-o.x)*.42,-9,9);spin.vx=o.touch?0:clamp((e.clientY-o.y)*-.3,-6,6);spin.y+=(e.clientX-o.x)*.008;if(!o.touch)spin.x=clamp(spin.x-(e.clientY-o.y)*.006,-1,1);o.x=e.clientX;o.y=e.clientY},{passive:true});
 for(const n of["pointerup","pointercancel"])addEventListener(n,()=>{spin.on=null;stage.classList.remove("spin");endS.classList.remove("spin")});
 const turn=(i)=>calm?0:clamp(RAW.x-i,-1,1);
-function poses(t){const W=innerWidth,H=innerHeight,p=phoneMode(),m=Math.min(W,H),low=H<560,a=(mx.x-.5),b=(my.x-.5),dr=calm?0:1;
- const R=W*.7,L=W*.29,y=p?H*.33:H*.5,s=p?Math.min(W*.86,H*.44):Math.min(W*.46,H*.8),d=p?2.1:Math.max(2,s/300);const w=(f,am)=>Math.sin(t*f)*am*dr;
+function poses(t){const W=innerWidth,H=innerHeight,p=phoneMode(),m=Math.min(W,H),T=room.top,A=p?Math.max(120,room.text-T):H-T,B=p?Math.max(120,room.end-T):H-T,a=(mx.x-.5),b=(my.x-.5),dr=calm?0:1;
+ const R=W*.7,L=W*.29,y=T+A/2,s=p?Math.min(W*.86,A*.9):Math.min(W*.44,A*.86),d=p?2.1:Math.max(2,s/300);const w=(f,am)=>Math.sin(t*f)*am*dr;
  const X=(x)=>p?W/2:x,ph=phonePose(),sr=stage.getBoundingClientRect().top;
- const er=endS.getBoundingClientRect(),ey=er.top+(p?H*.27:er.height*.46);
+ const er=endS.getBoundingClientRect(),F=p?0:60,es=p?Math.min(W*.86,B*.9):Math.min(s,(B-F)*.9),ey=er.top+T+(B-F)/2;
  /* the ring fills and the object inside it turns as you scroll */
  const fill=(i,a,b)=>calm?b:mix(a,b,clamp((RAW.x-i+.42)/.8)),o1=s*1.02,o2=p?s:s*.92;
  return[{x:X(R),y,s:o1,r:[b*-.4+w(.5,.05),a*.6+w(.37,.12)-.35+turn(0)*1.9,0],air:1},
@@ -41,8 +45,8 @@ function poses(t){const W=innerWidth,H=innerHeight,p=phoneMode(),m=Math.min(W,H)
  {x:X(R),y,s:o2,r:[b*-.4+w(.4,.06)+turn(4)*2.4,.35+a*.6+w(.3,.1)+turn(4)*.9,-.6+turn(4)*1.1],f:fill(4,.02,1.02)},
  {x:ph.x,y:ph.y+sr,s:ph.h,r:[ph.rx,ph.ry,0],q:1},
  {x:W/2,y:H/2,s:Math.max(W,H),d:2,r:[0,0,0],b:9},
- {x:p?W/2:R,y:ey,s:s*(p?.84:1),r:[.08+b*-.4,-.35+a*.6+w(.4,.12)+(calm?0:(1-clamp(1-er.top/H))*2.6),0],f:calm?1.02:clamp((H-er.top)/H*1.25-.2,0,1.02)}].map(o=>o.q||o.b===9?o:{...o,r:[o.r[0]+spin.x,o.r[1]+spin.y,o.r[2]]})}
-function phonePose(){const W=innerWidth,H=innerHeight,p=phoneMode(),h=p?Math.min(H*.5,W*1.5):Math.min(H*.86,860);return{x:p?W*.44:W*.63,y:p?H*.335:H*.5,h,rx:(my.x-.5)*-.12*(calm?0:1),ry:((mx.x-.5)*.22)*(calm?0:1)}}
+ {x:p?W/2:R,y:ey,s:es,r:[.08+b*-.4,-.35+a*.6+w(.4,.12)+(calm?0:(1-clamp(1-er.top/H))*2.6),0],f:calm?1.02:clamp((H-er.top)/H*1.25-.2,0,1.02)}].map(o=>o.q||o.b===9?o:{...o,r:[o.r[0]+spin.x,o.r[1]+spin.y,o.r[2]]})}
+function phonePose(){const W=innerWidth,H=innerHeight,p=phoneMode(),T=room.top,A=p?Math.max(120,room.text-T):H-T,h=p?Math.min(A-34,W*1.5,860):Math.min(A-58,1040,W*.7);return{x:p?W*.5-h*.06:W*.64,y:T+A/2,h,rx:(my.x-.5)*-.12*(calm?0:1),ry:((mx.x-.5)*.22)*(calm?0:1)}}
 let on=-99,T0=0;
 function text(i,g){const key=i<0?-2-Math.floor(g):i;if(key===on)return;on=key;const at=i<0?g:i;CH.forEach((c,n)=>{c.classList.toggle("on",n===i);c.classList.toggle("up",n<at&&n!==i);c.setAttribute("aria-hidden",n!==i)})}
 const seen0=()=>stage.getBoundingClientRect().bottom>0;
@@ -60,8 +64,8 @@ function frame(dt){now+=dt;const w=where();G.to=w.g;D.to=w.d;RAW.to=w.raw;RAW.st
   phones.forEach((e,i)=>{const n=i-d;let x,y=0,z,ry,rz=0;if(n>=0){const u=n*sp;x=u*(p?74:k*300);z=-u*300*(p?1:Math.min(1,k*1.2))-(i?1:0);ry=o.ry-Math.min(u,1.2)*.38;y=u*(p?-14:0)}else{const u=-n;x=-u*u*180;y=u*u*innerHeight*1.35+u*30;z=u*170;ry=o.ry+u*.35;rz=-u*.16}
    e.style.opacity=i&&n>0?clamp(sp*1.6)*clamp((3-n)*3):dom;e.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${z.toFixed(1)}px) rotateX(${o.rx.toFixed(4)}rad) rotateY(${ry.toFixed(4)}rad) rotateZ(${rz.toFixed(4)}rad) scale(${k.toFixed(4)})`;e.style.setProperty("--dim",clamp(n*sp*.5,0,.72));e.style.zIndex=10-i})}else SP.set(0);
  for(const c of side){const o=RAW.x-c.at,near=Math.abs(g-c.at);c.s.to=near<.34?1:0;const k=c.s.step(dt),dir=g<c.at?1:-1;c.el.style.visibility=k>.01&&seen?"visible":"hidden";if(k>.01){const v=calm?1:clamp(o+.5);if(Math.abs(v-c.v)>.0004||c.lg!==document.documentElement.dataset.lang){c.v=v;c.lg=document.documentElement.dataset.lang;c.c.at(c.card,v)}c.el.style.transform=`translate3d(${((mx.x-.5)*-26).toFixed(1)}px,${((1-k)*dir*70-(calm?0:o*innerHeight*.3)).toFixed(1)}px,0) rotate(${((1-k)*dir*7-2+(calm?0:o*-7)).toFixed(2)}deg) scale(${(.7+.3*k).toFixed(3)})`;c.el.style.opacity=clamp(k*1.5)}}
- const cr=cardsS.getBoundingClientRect();HEAP.step(dt,cr.top<innerHeight&&cr.bottom>0);document.documentElement.classList.toggle("down",scrollY>24);document.documentElement.classList.toggle("tuck",innerWidth<innerHeight&&cr.top<-24);endS.classList.toggle("on",endS.getBoundingClientRect().top<innerHeight*.55)}
-HEAP.resize();addEventListener("resize",HEAP.resize);document.fonts&&document.fonts.ready.then(HEAP.resize);
+ const cr=cardsS.getBoundingClientRect();HEAP.step(dt,cr.top<innerHeight&&cr.bottom>0);document.documentElement.classList.toggle("down",scrollY>24);document.documentElement.classList.toggle("tuck",phoneMode()&&cr.top<-24);endS.classList.toggle("on",endS.getBoundingClientRect().top<innerHeight*.55)}
+const fit=()=>{measure();HEAP.resize()};fit();addEventListener("resize",fit);document.addEventListener("somaflo-lang",fit);document.fonts&&document.fonts.ready.then(fit);
 if(!LIQ)document.documentElement.classList.add("flat");
 document.documentElement.classList.add("go");
 /* jump links and the brand in the header */
