@@ -1,0 +1,70 @@
+/* Scroll drives one number: which object the liquid forms and which screen is in front. */
+const CH=[...document.querySelectorAll("#stage .t")],stage=$("#stage"),tour=$("#tour"),deck=$("#deck"),phones=[...deck.children],cardsS=$("#cards"),endS=$("#end"),PH=5;
+const phoneMode=()=>innerWidth<820&&innerWidth<innerHeight;
+/* small cards beside the objects: the scroll counts for them */
+const side=[...document.querySelectorAll("[data-card]")].map((h,n)=>{const c=SIDE[h.dataset.card],e=document.createElement("div");e.className="card";e.style.width=c.w+"px";e.innerHTML=c.html;h.append(e);return{el:h,card:e,c,at:n+1,s:new Spring(0,1.6,.75),v:-1}});
+const FIELD=[
+ [[.78,.42,.55,"#1f7a63",.85],[.98,.95,.6,"#263a63",.9],[.1,1,.6,"#39318a",.4]],
+ [[.25,.45,.55,"#1f7a63",.75],[.05,1,.55,"#1f5f86",.6],[.95,.1,.6,"#39318a",.4]],
+ [[.75,.4,.55,"#7a2f22",.7],[.95,.95,.5,"#7d5a22",.5],[.1,.9,.5,"#263a63",.6]],
+ [[.25,.4,.6,"#39318a",.85],[.05,.95,.6,"#4b2d63",.8],[.95,.6,.5,"#263a63",.6]],
+ [[.75,.45,.55,"#4b2d63",.95],[.95,.95,.55,"#39318a",.6],[.1,.8,.6,"#263a63",.5]],
+ [[.68,.5,.55,"#1f7a63",.85],[.95,.1,.55,"#1f5f86",.7],[.1,1,.6,"#39318a",.5]],
+ [[.2,.2,.6,"#263a63",.8],[.85,.9,.65,"#1f7a63",.6],[.95,.1,.5,"#4b2d63",.6]],
+ [[.72,.45,.6,"#1f7a63",.8],[.95,.95,.6,"#263a63",.9],[.1,.9,.6,"#1f5f86",.4]]];
+const mouse={x:-999,y:-999,k:0,vx:0,vy:0,kx:0,ky:0,kt:9},mx=new Spring(.5,.8,1),my=new Spring(.5,.8,1),px=new Spring(-999,2.2,.8),py=new Spring(-999,2.2,.8),pk=new Spring(0,1.6,1);
+addEventListener("pointermove",e=>{if(e.pointerType==="touch")return;mx.to=e.clientX/innerWidth;my.to=e.clientY/innerHeight;if(!pk.to&&pk.x<.05){px.set(e.clientX);py.set(e.clientY)}px.to=e.clientX;py.to=e.clientY;pk.to=1},{passive:true});
+/* a press sends a wave through the liquid */
+addEventListener("pointerdown",e=>{if(calm||e.target.closest("a,button"))return;mouse.kx=e.clientX;mouse.ky=e.clientY;mouse.kt=0},{passive:true});
+document.documentElement.addEventListener("pointerleave",()=>{pk.to=0});
+const RAW=new Spring(0,3.2,1),G=new Spring(0,1.3,1),D=new Spring(0,2.4,.95),VEL=new Spring(0,2.4,.7),SP=new Spring(0,.95,.72);
+/* long and even: the liquid needs most of the way between two objects */
+const mid=(x)=>{x=clamp(x);return x*x*(3-2*x)};
+const rest=(x)=>{const i=Math.floor(x);return i+mid((x-i-.13)/.74)};
+function where(){const vh=innerHeight,r=tour.getBoundingClientRect(),raw=clamp(-r.top/(r.height-vh))*(CH.length-1),cp=rest(raw);const inn=(el)=>soft(clamp(1-el.getBoundingClientRect().top/vh)*1.12);return{raw,cp,g:Math.min(cp,PH)+inn(cardsS)+inn(endS),d:Math.max(0,cp-PH)}}
+/* drag an object to spin it; it keeps its momentum */
+const spin={x:0,y:0,vx:0,vy:0,on:null};
+for(const el of[stage,endS])el.addEventListener("pointerdown",e=>{if(e.button||calm||e.target.closest("a,button"))return;spin.on={id:e.pointerId,x:e.clientX,y:e.clientY,touch:e.pointerType==="touch"};el.classList.add("spin")});
+addEventListener("pointermove",e=>{const o=spin.on;if(!o||o.id!==e.pointerId)return;spin.vy=clamp((e.clientX-o.x)*.42,-9,9);spin.vx=o.touch?0:clamp((e.clientY-o.y)*-.3,-6,6);spin.y+=(e.clientX-o.x)*.008;if(!o.touch)spin.x=clamp(spin.x-(e.clientY-o.y)*.006,-1,1);o.x=e.clientX;o.y=e.clientY},{passive:true});
+for(const n of["pointerup","pointercancel"])addEventListener(n,()=>{spin.on=null;stage.classList.remove("spin");endS.classList.remove("spin")});
+const turn=(i)=>calm?0:clamp(RAW.x-i,-1,1);
+function poses(t){const W=innerWidth,H=innerHeight,p=phoneMode(),m=Math.min(W,H),low=H<560,a=(mx.x-.5),b=(my.x-.5),dr=calm?0:1;
+ const R=W*.7,L=W*.29,y=p?H*.33:H*.5,s=p?Math.min(W*.86,H*.44):Math.min(W*.46,H*.8),d=p?2.1:Math.max(2,s/300);const w=(f,am)=>Math.sin(t*f)*am*dr;
+ const X=(x)=>p?W/2:x,ph=phonePose(),sr=stage.getBoundingClientRect().top;
+ const er=endS.getBoundingClientRect(),ey=er.top+(p?H*.27:er.height*.46);
+ /* the ring fills and the object inside it turns as you scroll */
+ const fill=(i,a,b)=>calm?b:mix(a,b,clamp((RAW.x-i+.42)/.8)),o1=s*1.02,o2=p?s:s*.92;
+ return[{x:X(R),y,s:o1,r:[b*-.4+w(.5,.05),a*.6+w(.37,.12)-.35+turn(0)*1.9,0],air:1},
+ {x:X(L),y,s:o2,r:[-.4+b*-.4+turn(1)*.4,a*.6+w(.3,.1)+.1+turn(1)*3.4,.1],f:fill(1,.04,.8)},
+ {x:X(R),y,s:o2,r:[-.12+b*-.4+turn(2)*1.2,.62+a*.6+w(.33,.1)+turn(2)*2.6,-.36+turn(2)*.7],f:fill(2,.02,1.02)},
+ {x:X(L),y,s:o2,r:[.1+b*-.3,a*.6+t*.03*dr-.3+turn(3)*1.6,.2],l:[Math.sin(.4+turn(3)*2.2)*-.95,-.35,Math.cos(.4+turn(3)*2.2)*.8+.25],f:fill(3,.02,.97)},
+ {x:X(R),y,s:o2,r:[b*-.4+w(.4,.06)+turn(4)*2.4,.35+a*.6+w(.3,.1)+turn(4)*.9,-.6+turn(4)*1.1],f:fill(4,.02,1.02)},
+ {x:ph.x,y:ph.y+sr,s:ph.h,r:[ph.rx,ph.ry,0],q:1},
+ {x:W/2,y:H/2,s:Math.max(W,H),d:2,r:[0,0,0],b:9},
+ {x:p?W/2:R,y:ey,s:s*(p?.84:1),r:[.08+b*-.4,-.35+a*.6+w(.4,.12)+(calm?0:(1-clamp(1-er.top/H))*2.6),0],f:calm?1.02:clamp((H-er.top)/H*1.25-.2,0,1.02)}].map(o=>o.q||o.b===9?o:{...o,r:[o.r[0]+spin.x,o.r[1]+spin.y,o.r[2]]})}
+function phonePose(){const W=innerWidth,H=innerHeight,p=phoneMode(),h=p?Math.min(H*.5,W*1.5):Math.min(H*.86,860);return{x:p?W*.44:W*.63,y:p?H*.335:H*.5,h,rx:(my.x-.5)*-.12*(calm?0:1),ry:((mx.x-.5)*.22)*(calm?0:1)}}
+let on=-99,T0=0;
+function text(i,g){const key=i<0?-2-Math.floor(g):i;if(key===on)return;on=key;const at=i<0?g:i;CH.forEach((c,n)=>{c.classList.toggle("on",n===i);c.classList.toggle("up",n<at&&n!==i);c.setAttribute("aria-hidden",n!==i)})}
+const seen0=()=>stage.getBoundingClientRect().bottom>0;
+/* where am I: a line that fills with every turn of the wheel, and the name of the chapter */
+const marks=[...document.querySelectorAll("#rail a")],fillEl=$("#rail u"),topOf=(n)=>n<marks.length-2?tour.offsetTop+(tour.offsetHeight-innerHeight)*(+marks[n].dataset.n)/(CH.length-1):n===marks.length-2?cardsS.offsetTop+Math.max(0,cardsS.offsetHeight-innerHeight)*0:document.documentElement.scrollHeight-innerHeight;
+let mk=-1;function rail(){let k=0;const y=scrollY,tops=marks.map((_,n)=>topOf(n));for(let n=0;n<tops.length;n++)if(y>=tops[n]-innerHeight*.3)k=n;let q=marks.length-1;for(let n=0;n<tops.length-1;n++)if(y<tops[n+1]){q=n+clamp((y-tops[n])/(tops[n+1]-tops[n]));break}fillEl.style.transform=`scale3d(var(--sx,1),var(--sy,1),1)`;$("#rail").style.setProperty("--p",(q/(marks.length-1)).toFixed(4));if(k!==mk){mk=k;marks.forEach((m,n)=>{m.classList.toggle("on",n===k);n===k?m.setAttribute("aria-current","true"):m.removeAttribute("aria-current")})}}
+let now=0;
+function frame(dt){now+=dt;const w=where();G.to=w.g;D.to=w.d;RAW.to=w.raw;RAW.step(dt);{const y=scrollY;VEL.to=calm?0:clamp((y-(frame.y??y))/dt*.045,-150,150);frame.y=y;VEL.step(dt);mouse.sv=VEL.x;if(!spin.on){spin.y+=spin.vy*dt;spin.x+=spin.vx*dt;const f=Math.exp(-dt*2.4);spin.vx*=f;spin.vy*=f;spin.y-=Math.sin(spin.y)*dt*.55*(Math.abs(spin.vy)<.4?1:0);spin.x*=Math.exp(-dt*.9)}}const g=calm?Math.round(G.step(dt)):G.step(dt),d=calm?Math.round(D.step(dt)):D.step(dt);for(const s of[mx,my,px,py,pk])s.step(dt);
+ const f=clamp(Math.round(g),0,7);BG.to(FIELD[f]);BG.draw(now,dt,{x:mx.x,y:my.x},1.6);const far=Math.abs(g-Math.round(g));text(w.cp>PH-.5&&g>PH-.3?clamp(Math.round(w.raw),PH,CH.length-1):far>.3&&!calm?-1:clamp(Math.round(g),0,PH),g);
+ if(!calm&&seen0())CH.forEach((c,n)=>{const o=clamp(RAW.x-n,-1.2,1.2);c.style.setProperty("--y",(o*-innerHeight*(phoneMode()?.07:.16)).toFixed(1)+"px")});rail(w);
+ /* the liquid becomes the phone, then the real screen takes over */
+ const live=LIQ&&LIQ.ready,dom=live?clamp((g-4.965)/.03):soft((g-4.4)/.4),st=stage.getBoundingClientRect(),seen=st.bottom>0;
+ if(live){mouse.kt+=dt;mouse.vx=clamp(px.v*.055,-90,90);mouse.vy=clamp(py.v*.055,-90,90);mouse.x=px.x;mouse.y=py.x;mouse.k=pk.x*(g>4.5&&g<5.5?0:1);let al=g<5?1-clamp((dom-.35)/.65):soft((g-5.45)/.5);LIQ.draw(g,now,poses(now),al*(T0<1?soft(T0+=dt/1.4):1),mouse)}
+ deck.style.visibility=dom>.002&&seen?"visible":"hidden";if(dom>.002&&seen){const o=phonePose(),k=o.h/842,p=phoneMode();SP.to=g>4.985?1:0;const sp=SP.step(dt);deck.style.left=o.x+"px";deck.style.top=o.y+"px";
+  phones.forEach((e,i)=>{const n=i-d;let x,y=0,z,ry,rz=0;if(n>=0){const u=n*sp;x=u*(p?74:k*300);z=-u*300*(p?1:Math.min(1,k*1.2))-(i?1:0);ry=o.ry-Math.min(u,1.2)*.38;y=u*(p?-14:0)}else{const u=-n;x=-u*u*180;y=u*u*innerHeight*1.35+u*30;z=u*170;ry=o.ry+u*.35;rz=-u*.16}
+   e.style.opacity=i&&n>0?clamp(sp*1.6)*clamp((3-n)*3):dom;e.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${z.toFixed(1)}px) rotateX(${o.rx.toFixed(4)}rad) rotateY(${ry.toFixed(4)}rad) rotateZ(${rz.toFixed(4)}rad) scale(${k.toFixed(4)})`;e.style.setProperty("--dim",clamp(n*sp*.5,0,.72));e.style.zIndex=10-i})}else SP.set(0);
+ for(const c of side){const o=RAW.x-c.at,near=Math.abs(g-c.at);c.s.to=near<.34?1:0;const k=c.s.step(dt),dir=g<c.at?1:-1;c.el.style.visibility=k>.01&&seen?"visible":"hidden";if(k>.01){const v=calm?1:clamp(o+.5);if(Math.abs(v-c.v)>.0004||c.lg!==document.documentElement.dataset.lang){c.v=v;c.lg=document.documentElement.dataset.lang;c.c.at(c.card,v)}c.el.style.transform=`translate3d(${((mx.x-.5)*-26).toFixed(1)}px,${((1-k)*dir*70-(calm?0:o*innerHeight*.3)).toFixed(1)}px,0) rotate(${((1-k)*dir*7-2+(calm?0:o*-7)).toFixed(2)}deg) scale(${(.7+.3*k).toFixed(3)})`;c.el.style.opacity=clamp(k*1.5)}}
+ const cr=cardsS.getBoundingClientRect();HEAP.step(dt,cr.top<innerHeight&&cr.bottom>0);document.documentElement.classList.toggle("down",scrollY>24);document.documentElement.classList.toggle("tuck",innerWidth<innerHeight&&cr.top<-24);endS.classList.toggle("on",endS.getBoundingClientRect().top<innerHeight*.55)}
+HEAP.resize();addEventListener("resize",HEAP.resize);document.fonts&&document.fonts.ready.then(HEAP.resize);
+if(!LIQ)document.documentElement.classList.add("flat");
+document.documentElement.classList.add("go");
+/* jump links and the brand in the header */
+document.addEventListener("click",e=>{const a=e.target.closest("a[href^='#']");if(!a||a.classList.contains("skip"))return;const mi=marks.indexOf(a);if(mi>=0){e.preventDefault();scrollTo({top:topOf(mi)+1,behavior:calm?"auto":"smooth"});return}const el=$(a.getAttribute("href"));if(el){e.preventDefault();el.scrollIntoView({behavior:calm?"auto":"smooth"})}});
+if(new URLSearchParams(location.search).has("hand"))window.__step=frame;
+else{let last=0,slow=0,n=0;requestAnimationFrame(function f(t){if(last&&LIQ&&LIQ.ready&&t-last<200){slow+=t-last;if(++n===45){if(slow/n>23&&LIQ.part>.61)LIQ.less();slow=n=0}}const dt=last?Math.min((t-last)/1000,.05):.016;last=t;frame(dt);requestAnimationFrame(f)})}
