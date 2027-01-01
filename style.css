@@ -1,7 +1,7 @@
 /* The privacy page. Its text and structure belong to the app, which reads them: only the look lives here. */
 @font-face{font-family:Inter;src:url(fonts/inter-regular.woff2);font-weight:400;font-display:swap}@font-face{font-family:Inter;src:url(fonts/inter-semibold.woff2);font-weight:600;font-display:swap}@font-face{font-family:Inter;src:url(fonts/inter-bold.woff2);font-weight:700;font-display:swap}
 /* same colours, header, type and margins as look.css of the home page */
-:root{--x:clamp(18px,4.2vw,72px)}*{box-sizing:border-box;margin:0}
+:root{--x:calc((100vw - min(100vw,195vh))/2 + clamp(18px,4.2vw,72px))}*{box-sizing:border-box;margin:0}
 html{background:#0b1018;color-scheme:dark;-webkit-text-size-adjust:100%;scroll-padding-top:100px}
 body{min-height:100vh;color:#d0d8e4;font:18px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;overflow-wrap:break-word}
 /* the wide soft colours of the home page, slowly drifting, with its grain */

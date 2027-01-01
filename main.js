@@ -33,7 +33,7 @@ addEventListener("pointermove",e=>{const o=spin.on;if(!o||o.id!==e.pointerId)ret
 for(const n of["pointerup","pointercancel"])addEventListener(n,()=>{spin.on=null;stage.classList.remove("spin");endS.classList.remove("spin")});
 const turn=(i)=>calm?0:clamp(RAW.x-i,-1,1);
 function poses(t){const W=innerWidth,H=innerHeight,p=phoneMode(),m=Math.min(W,H),T=room.top,A=p?Math.max(120,room.text-T):H-T,B=p?Math.max(120,room.end-T):H-T,a=(mx.x-.5),b=(my.x-.5),dr=calm?0:1;
- const R=W*.7,L=W*.29,y=T+A/2,s=p?Math.min(W*.86,A*.9):Math.min(W*.44,A*.86),d=p?2.1:Math.max(2,s/300);const w=(f,am)=>Math.sin(t*f)*am*dr;
+ const C=Math.min(W,H*1.95),R=W/2+C*.2,L=W/2-C*.21,y=T+A/2,s=p?Math.min(W*.86,A*.9):Math.min(W*.44,A*.86),d=p?2.1:Math.max(2,s/300);const w=(f,am)=>Math.sin(t*f)*am*dr;
  const X=(x)=>p?W/2:x,ph=phonePose(),sr=stage.getBoundingClientRect().top;
  const er=endS.getBoundingClientRect(),F=p?0:60,es=p?Math.min(W*.86,B*.9):Math.min(s,(B-F)*.9),ey=er.top+T+(B-F)/2;
  /* the ring fills and the object inside it turns as you scroll */
@@ -46,7 +46,7 @@ function poses(t){const W=innerWidth,H=innerHeight,p=phoneMode(),m=Math.min(W,H)
  {x:ph.x,y:ph.y+sr,s:ph.h,r:[ph.rx,ph.ry,0],q:1},
  {x:W/2,y:H/2,s:Math.max(W,H),d:2,r:[0,0,0],b:9},
  {x:p?W/2:R,y:ey,s:es,r:[.08+b*-.4,-.35+a*.6+w(.4,.12)+(calm?0:(1-clamp(1-er.top/H))*2.6),0],f:calm?1.02:clamp((H-er.top)/H*1.25-.2,0,1.02)}].map(o=>o.q||o.b===9?o:{...o,r:[o.r[0]+spin.x,o.r[1]+spin.y,o.r[2]]})}
-function phonePose(){const W=innerWidth,H=innerHeight,p=phoneMode(),T=room.top,A=p?Math.max(120,room.text-T):H-T,h=p?Math.min(A-34,W*1.5,860):Math.min(A-58,1040,W*.7);return{x:p?W*.5-h*.06:W*.64,y:T+A/2,h,rx:(my.x-.5)*-.12*(calm?0:1),ry:((mx.x-.5)*.22)*(calm?0:1)}}
+function phonePose(){const W=innerWidth,H=innerHeight,p=phoneMode(),T=room.top,A=p?Math.max(120,room.text-T):H-T,h=p?Math.min(A-34,W*1.5,860):Math.min(A-58,1040,W*.7);return{x:p?W*.5-h*.06:W/2+Math.min(W,H*1.95)*.14,y:T+A/2,h,rx:(my.x-.5)*-.12*(calm?0:1),ry:((mx.x-.5)*.22)*(calm?0:1)}}
 let on=-99,T0=0;
 function text(i,g){const key=i<0?-2-Math.floor(g):i;if(key===on)return;on=key;const at=i<0?g:i;CH.forEach((c,n)=>{c.classList.toggle("on",n===i);c.classList.toggle("up",n<at&&n!==i);c.setAttribute("aria-hidden",n!==i)})}
 const seen0=()=>stage.getBoundingClientRect().bottom>0;
