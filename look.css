@@ -2,7 +2,7 @@
 /* --c: width of the composition; on very wide screens it stays in the middle */
 :root{--c:min(100vw,195vh);--x:calc((100vw - var(--c))/2 + clamp(18px,4.2vw,72px))}
 *{box-sizing:border-box;margin:0}
-html{background:#0b1018;color-scheme:dark;-webkit-text-size-adjust:100%}
+html{overflow-x:clip;background:#0b1018;color-scheme:dark;-webkit-text-size-adjust:100%}
 body{color:#e9eff7;font:18px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
 [data-lang=ru] [data-l=en],[data-lang=en] [data-l=ru]{display:none!important}
 a{color:inherit}:focus-visible{outline:3px solid #5ed5a8;outline-offset:4px;border-radius:8px}
@@ -126,3 +126,4 @@ header:before{content:"";position:absolute;z-index:-1;left:calc(var(--x)*-1);rig
 @media(max-height:560px) and (orientation:landscape){.t .soc{display:none}#faq{padding-top:80px}#faq .soc{flex-wrap:wrap}}
 #rail:not(:hover) a[data-n="q"].on>span{opacity:0}
 #stage{overflow-x:clip}
+main,#pts{transition:opacity .25s ease}.hop main,.hop #pts{opacity:0}

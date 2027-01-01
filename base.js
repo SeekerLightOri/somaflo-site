@@ -1,6 +1,8 @@
 "use strict";
 const $=(s,e=document)=>e.querySelector(s),clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,k)=>a+(b-a)*k;
 const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* the size of the picture on the screen, read from the page itself: the size of the window lies while a phone browser zooms out */
+const VIEW={w:0,h:0,el:$("#bg"),read(){const w=this.el.clientWidth,h=this.el.clientHeight,c=w!==this.w||h!==this.h;this.w=w;this.h=h;return c}};VIEW.read();
 const out=(x)=>1-Math.pow(1-clamp(x),4),soft=(x)=>{x=clamp(x);return x*x*x*(x*(x*6-15)+10)};
 /* a spring: f is its frequency in Hz, z how fast it calms down (1 = no overshoot) */
 class Spring{constructor(x=0,f=1.4,z=1){this.x=this.to=x;this.v=0;this.f=f;this.z=z}
@@ -36,5 +38,5 @@ const U=(n)=>gl.getUniformLocation(pr,n),u={R:U("R"),T:U("T"),W:U("W"),M:U("M"),
 const b=new Float32Array(20),col=new Float32Array(15),b1=new Float32Array(20),c1=new Float32Array(15);let w=0,w1=0,first=true;
 return{to(list,wave=0){list.forEach(([x,y,r,hex,a],i)=>{b1.set([x,y,r,a],i*4);c1.set([1,3,5].map(n=>parseInt(hex.slice(n,n+2),16)/255),i*3)});for(let i=list.length;i<5;i++)b1[i*4+3]=0,b1[i*4+2]=1;w1=wave;if(first){b.set(b1);col.set(c1);first=false}},
  draw(t,dt,m,speed=2.2){const k=calm?1:1-Math.exp(-dt*speed);for(let i=0;i<20;i++)b[i]+=(b1[i]-b[i])*k;for(let i=0;i<15;i++)col[i]+=(c1[i]-col[i])*k;w+=(w1-w)*(calm?1:1-Math.exp(-dt*1.8));
-  const q=w>.01?Math.min(devicePixelRatio||1,1.5):.5,W=Math.round(innerWidth*q),H=Math.round(innerHeight*q);if(c.width!==W||c.height!==H){c.width=W;c.height=H;gl.viewport(0,0,W,H)}
+  const q=w>.01?Math.min(devicePixelRatio||1,1.5):.5,W=Math.round(VIEW.w*q),H=Math.round(VIEW.h*q);if(c.width!==W||c.height!==H){c.width=W;c.height=H;gl.viewport(0,0,W,H)}
   gl.uniform2f(u.R,W,H);gl.uniform1f(u.T,t);gl.uniform1f(u.W,w);gl.uniform1f(u.M,1);gl.uniform2f(u.P,m.x,m.y);gl.uniform4fv(u.B,b);gl.uniform3fv(u.C,col);gl.drawArrays(4,0,3)}}})();
