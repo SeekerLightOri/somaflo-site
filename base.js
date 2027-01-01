@@ -13,7 +13,7 @@ class Roll{constructor(el,len){this.el=el;el.classList.add("roll");this.d=[];for
  step(dt){for(const d of this.d){const x=((d.sp.step(dt)%10)+10)%10;d.c.style.transform=`translateY(${(-x).toFixed(3)}em)`;const w=d.w.step(dt);d.s.style.opacity=clamp(w);d.s.style.marginLeft=w<.995?`${(w-1)*.6}em`:""}}}
 
 /* colour fields and light waves, one shader */
-const BG=(()=>{const c=$("#bg"),gl=c.getContext("webgl",{antialias:false,alpha:false});if(!gl)return{to(){},draw(){}};
+const BG=(()=>{const c=$("#bg"),gl=c.getContext("webgl",{antialias:false,alpha:false});if(!gl)return{to(){},draw(){}};/* never black before the first picture */gl.clearColor(.043,.063,.094,1);gl.clear(gl.COLOR_BUFFER_BIT);
 const vs="attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}",fs=`precision highp float;uniform vec2 R;uniform float T,W,M;uniform vec2 P;uniform vec4 B[5];uniform vec3 C[5];
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 vec3 pal(float x){x=fract(x)*5.;vec3 a=vec3(.37,.84,.66),b=vec3(.37,.76,.95),c=vec3(.64,.56,.96),d=vec3(1.,.47,.31),e=vec3(.97,.76,.45);
