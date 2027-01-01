@@ -10,11 +10,11 @@ const ok='<svg class="ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fil
 const seg=(k,a,b)=>clamp((k-a)/(b-a));
 const SIDE={
 lunch:{w:340,html:`<h3>${T("Обед","Lunch")}<em><i data-v="k">0</i> ${KC}</em></h3>${[[T("Куриная грудка","Chicken breast"),150,248],[T("Гречка","Buckwheat"),220,242],[T("Салат с маслом","Salad with oil"),160,150]].map(([n,g,k])=>`<div class="li"><span>${n}</span><small>${g} ${T("г","g")}</small><b>${k}</b></div>`).join("")}`,
- at(e,k){const v=[248,242,150],l=e.querySelectorAll(".li");let s=0;v.forEach((x,i)=>{const q=seg(k,.22+i*.17,.36+i*.17);s+=x*q;l[i].style.opacity=.12+.88*q;l[i].style.transform=`translateX(${(1-q)*22}px)`});e.querySelector("[data-v=k]").textContent=nf(s)}},
+ at(e,k){const v=[248,242,150],l=e.querySelectorAll(".li");let s=0;v.forEach((x,i)=>{const q=seg(k,.06+i*.13,.17+i*.13);s+=x*q;l[i].style.opacity=.12+.88*q;l[i].style.transform=`translateX(${(1-q)*22}px)`});e.querySelector("[data-v=k]").textContent=nf(s)}},
 bench:{w:340,html:`<h3>${T("Жим штанги лёжа","Barbell bench press")}<em data-v="t">1:30</em></h3><div class="sets">${[10,9,8].map(r=>`<div class="set"><b>80 ${T("кг","kg")}</b><span>× ${r}</span><i>${ok}</i></div>`).join("")}</div>`,
  at(e,k){e.querySelectorAll(".set i").forEach((x,i)=>{const q=seg(k,.24+i*.18,.32+i*.18);x.style.setProperty("--q",q);x.style.transform=`scale(${.7+.3*q})`});const f=((k-.32)/.18%1+1)%1,s=k<.32||k>.68?90:Math.round(90*(1-f));e.querySelector("[data-v=t]").textContent=`${s/60|0}:${String(s%60).padStart(2,"0")}`}},
 sleep:{w:232,html:`<div class="rw">${RING("#a48ff4",96,IC.moon,"","r")}<div><b>${T("Сон","Sleep")}</b><small><b data-v="h"></b> / ${T("8 ч","8 h")}</small></div></div>`,
- at(e,k){const q=seg(k,.2,.72),m=Math.round(462*q),en=document.documentElement.dataset.lang==="en";e.querySelector("[data-v=h]").textContent=en?`${m/60|0} h ${m%60} m`:`${m/60|0} ч ${m%60} м`;ringTo(e,96*q)}},
-supp:{w:232,html:`<div class="rw">${RING("#dc84d0",100,JAR,"","r")}<div><b>${T("Добавки","Supplements")}</b><small><b data-v="n">0</b> / 3 ${T("принято","taken")}</small></div></div>`,
- at(e,k){const q=seg(k,.22,.7);e.querySelector("[data-v=n]").textContent=Math.round(q*3);ringTo(e,100*q)}}};
+ at(e,k){const q=seg(k,.06,.42),m=Math.round(462*q),en=document.documentElement.dataset.lang==="en";e.querySelector("[data-v=h]").textContent=en?`${m/60|0} h ${m%60} m`:`${m/60|0} ч ${m%60} м`;ringTo(e,96*q)}},
+supp:{w:264,html:`<div class="rw">${RING("#dc84d0",100,JAR,"","r")}<div><b>${T("Омега-3","Omega-3")}</b><small>${T("Осталось на","Enough for")} <b data-v="n"></b></small></div></div>`,
+ at(e,k){const q=seg(k,.06,.42),n=Math.round(30-25*q),en=document.documentElement.dataset.lang==="en",w=n%10===1&&n!==11?"день":n%10>1&&n%10<5&&(n<10||n>20)?"дня":"дней";e.querySelector("[data-v=n]").textContent=n+(en?" days":" "+w);ringTo(e,n/30*100)}}};
 const ringTo=(e,v)=>{const r=e.querySelector("[data-ring]");r.setAttribute("stroke-dasharray",v.toFixed(1)+" 100");r.setAttribute("opacity",v<.6?0:1)};

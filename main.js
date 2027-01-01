@@ -32,7 +32,7 @@ for(const el of[stage,endS])el.addEventListener("pointerdown",e=>{if(e.button||c
 addEventListener("pointermove",e=>{const o=spin.on;if(!o||o.id!==e.pointerId)return;spin.vy=clamp((e.clientX-o.x)*.42,-9,9);spin.vx=o.touch?0:clamp((e.clientY-o.y)*-.3,-6,6);spin.y+=(e.clientX-o.x)*.008;if(!o.touch)spin.x=clamp(spin.x-(e.clientY-o.y)*.006,-1,1);o.x=e.clientX;o.y=e.clientY},{passive:true});
 for(const n of["pointerup","pointercancel"])addEventListener(n,()=>{spin.on=null;stage.classList.remove("spin");endS.classList.remove("spin")});
 const turn=(i)=>calm?0:clamp(RAW.x-i,-1,1);
-function poses(t){const W=innerWidth,H=innerHeight,p=phoneMode(),m=Math.min(W,H),T=room.top,A=p?Math.max(120,room.text-T):H-T,B=p?Math.max(120,room.end-T):H-T,a=(mx.x-.5),b=(my.x-.5),dr=calm?0:1;
+function poses(t){const W=innerWidth,H=innerHeight,p=phoneMode(),m=Math.min(W,H),T=room.top,A=p?Math.max(120,room.text-T):H-T,B=p?Math.max(120,room.end-T):H-T,ez=T0<1?0:Math.min(1,(lt-2.9)/1.5),a=(mx.x-.5)*ez,b=(my.x-.5)*ez,dr=calm?0:1;
  const C=Math.min(W,H*1.95),R=W/2+C*.2,L=W/2-C*.21,y=T+A/2,s=p?Math.min(W*.86,A*.9):Math.min(W*.44,A*.86),d=p?2.1:Math.max(2,s/300);const w=(f,am)=>Math.sin(t*f)*am*dr;
  const X=(x)=>p?W/2:x,ph=phonePose(),sr=stage.getBoundingClientRect().top;
  const er=endS.getBoundingClientRect(),F=p?0:60,es=p?Math.min(W*.86,B*.9):Math.min(s,(B-F)*.9),ey=er.top+T+(B-F)/2;
@@ -47,7 +47,10 @@ function poses(t){const W=innerWidth,H=innerHeight,p=phoneMode(),m=Math.min(W,H)
  {x:W/2,y:H/2,s:Math.max(W,H),d:2,r:[0,0,0],b:9},
  {x:p?W/2:R,y:ey,s:es,r:[.08+b*-.4,-.35+a*.6+w(.4,.12)+(calm?0:(1-clamp(1-er.top/H))*2.6),0],f:calm?1.02:clamp((H-er.top)/H*1.25-.2,0,1.02)}].map(o=>o.q||o.b===9?o:{...o,r:[o.r[0]+spin.x,o.r[1]+spin.y,o.r[2]]})}
 function phonePose(){const W=innerWidth,H=innerHeight,p=phoneMode(),T=room.top,A=p?Math.max(120,room.text-T):H-T,h=p?Math.min(A-34,W*1.5,860):Math.min(A-58,1040,W*.7);return{x:p?W*.5-h*.06:W/2+Math.min(W,H*1.95)*.14,y:T+A/2,h,rx:(my.x-.5)*-.12*(calm?0:1),ry:((mx.x-.5)*.22)*(calm?0:1)}}
-let on=-99,T0=0;
+let on=-99,T0=0,lt=2.4;
+/* pictures of the objects in the very pose the live ones start from, 1.36 of the object wide */
+const still=$("#still"),PICS=[0,1,2,3,4,7];let sn=-1;setTimeout(()=>{if(T0<1)for(const n of PICS)new Image().src=`img/3d/${n}.webp`},600);
+function pic(g,w){const n=Math.round(g),o=poses(2.4)[n],k=PICS.includes(n)&&o?clamp(1.6-Math.abs(g-n)*5):0,a=w>=1?0:w>0&&(n!==sn||Math.abs(RAW.x-n)>.02&&n<6)?k*clamp(1-w*3)*(n===sn):k;if(a&&n!==sn){sn=n;still.src=`img/3d/${n}.webp`}/* never show the previous object while the next picture loads */const v=still.complete?a:0;still.style.opacity=v.toFixed(3);if(!a)return;const z=o.s*1.36;still.style.width=still.style.height=z.toFixed(1)+"px";still.style.transform=`translate(${(o.x-z/2).toFixed(1)}px,${(o.y-z/2).toFixed(1)}px)`}
 function text(i,g){const key=i<0?-2-Math.floor(g):i;if(key===on)return;on=key;const at=i<0?g:i;CH.forEach((c,n)=>{c.classList.toggle("on",n===i);c.classList.toggle("up",n<at&&n!==i);c.setAttribute("aria-hidden",n!==i)})}
 const seen0=()=>stage.getBoundingClientRect().bottom>0;
 /* where am I: a line that fills with every turn of the wheel, and the name of the chapter */
@@ -59,15 +62,13 @@ function frame(dt){now+=dt;const w=where();G.to=w.g;D.to=w.d;RAW.to=w.raw;RAW.st
  if(!calm&&seen0())CH.forEach((c,n)=>{const o=clamp(RAW.x-n,-1.2,1.2);c.style.setProperty("--y",(o*-innerHeight*(phoneMode()?.07:.16)).toFixed(1)+"px")});rail(w);
  /* the liquid becomes the phone, then the real screen takes over */
  const live=LIQ&&LIQ.ready,dom=live?clamp((g-4.965)/.03):soft((g-4.4)/.4),st=stage.getBoundingClientRect(),seen=st.bottom>0;
- if(live){mouse.kt+=dt;mouse.vx=clamp(px.v*.055,-90,90);mouse.vy=clamp(py.v*.055,-90,90);mouse.x=px.x;mouse.y=py.x;mouse.k=pk.x*(g>4.5&&g<5.5?0:1);let al=g<5?1-clamp((dom-.35)/.65):soft((g-5.45)/.5);LIQ.draw(g,now,poses(now),al*(T0<1?soft(T0+=dt/1.4):1),mouse)}
+ if(live&&T0>=1)lt+=dt;if(T0<1||still.style.opacity>0)pic(g,T0);if(live){mouse.kt+=dt;mouse.vx=clamp(px.v*.055,-90,90);mouse.vy=clamp(py.v*.055,-90,90);mouse.x=px.x;mouse.y=py.x;mouse.k=pk.x*(g>4.5&&g<5.5?0:1);let al=g<5?1-clamp((dom-.35)/.65):soft((g-5.45)/.5);LIQ.draw(g,lt,poses(lt),al*(T0<1?soft(T0+=dt/.45):1),mouse)}
  deck.style.visibility=dom>.002&&seen?"visible":"hidden";if(dom>.002&&seen){const o=phonePose(),k=o.h/842,p=phoneMode();SP.to=g>4.985?1:0;const sp=SP.step(dt);deck.style.left=o.x+"px";deck.style.top=o.y+"px";
   phones.forEach((e,i)=>{const n=i-d;let x,y=0,z,ry,rz=0;if(n>=0){const u=n*sp;x=u*(p?74:k*300);z=-u*300*(p?1:Math.min(1,k*1.2))-(i?1:0);ry=o.ry-Math.min(u,1.2)*.38;y=u*(p?-14:0)}else{const u=-n;x=-u*u*180;y=u*u*innerHeight*1.35+u*30;z=u*170;ry=o.ry+u*.35;rz=-u*.16}
    e.style.opacity=i&&n>0?clamp(sp*1.6)*clamp((3-n)*3):dom;e.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${z.toFixed(1)}px) rotateX(${o.rx.toFixed(4)}rad) rotateY(${ry.toFixed(4)}rad) rotateZ(${rz.toFixed(4)}rad) scale(${k.toFixed(4)})`;e.style.setProperty("--dim",clamp(n*sp*.5,0,.72));e.style.zIndex=10-i})}else SP.set(0);
  for(const c of side){const o=RAW.x-c.at,near=Math.abs(g-c.at);c.s.to=near<.34?1:0;const k=c.s.step(dt),dir=g<c.at?1:-1;c.el.style.visibility=k>.01&&seen?"visible":"hidden";if(k>.01){const v=calm?1:clamp(o+.5);if(Math.abs(v-c.v)>.0004||c.lg!==document.documentElement.dataset.lang){c.v=v;c.lg=document.documentElement.dataset.lang;c.c.at(c.card,v)}c.el.style.transform=`translate3d(${((mx.x-.5)*-26).toFixed(1)}px,${((1-k)*dir*70-(calm?0:o*innerHeight*.3)).toFixed(1)}px,0) rotate(${((1-k)*dir*7-2+(calm?0:o*-7)).toFixed(2)}deg) scale(${(.7+.3*k).toFixed(3)})`;c.el.style.opacity=clamp(k*1.5)}}
  const cr=cardsS.getBoundingClientRect();HEAP.step(dt,cr.top<innerHeight&&cr.bottom>0);document.documentElement.classList.toggle("down",scrollY>24);document.documentElement.classList.toggle("tuck",phoneMode()&&cr.top<-24);endS.classList.toggle("on",endS.getBoundingClientRect().top<innerHeight*.55)}
 const fit=()=>{measure();HEAP.resize()};fit();addEventListener("resize",fit);document.addEventListener("somaflo-lang",fit);document.fonts&&document.fonts.ready.then(fit);
-if(!LIQ)document.documentElement.classList.add("flat");
-document.documentElement.classList.add("go");
 /* jump links and the brand in the header */
 document.addEventListener("click",e=>{const a=e.target.closest("a[href^='#']");if(!a||a.classList.contains("skip"))return;const mi=marks.indexOf(a);if(mi>=0){e.preventDefault();scrollTo({top:topOf(mi)+1,behavior:calm?"auto":"smooth"});return}const el=$(a.getAttribute("href"));if(el){e.preventDefault();el.scrollIntoView({behavior:calm?"auto":"smooth"})}});
 if(new URLSearchParams(location.search).has("hand"))window.__step=frame;
