@@ -14,11 +14,23 @@
     root.setAttribute("lang", value);
     var title = root.getAttribute("data-title-" + value);
     if (title) document.title = title;
+    dress();
+    document.dispatchEvent(new CustomEvent("somaflo-lang"));
+  }
+
+  // The parts of the page that differ by more than text: the pressed button and the pictures of the app.
+  function dress() {
+    var value = root.getAttribute("data-lang");
     document.querySelectorAll("[data-set]").forEach(function (button) {
       button.setAttribute("aria-pressed", String(button.getAttribute("data-set") === value));
     });
-    document.dispatchEvent(new CustomEvent("somaflo-lang"));
+    document.querySelectorAll("img[data-pic]").forEach(function (img) {
+      img.src = (value === "en" ? "img/en/" : "img/") + img.getAttribute("data-pic") + ".webp";
+      if (img.hasAttribute("data-alt-" + value)) img.alt = img.getAttribute("data-alt-" + value);
+    });
   }
+  // The script stands in the head so that no text shows in the wrong language; the body comes later.
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", dress);
 
   document.addEventListener("click", function (event) {
     var button = event.target.closest("[data-set]");

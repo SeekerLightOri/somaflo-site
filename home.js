@@ -1,7 +1,7 @@
 /* Your own Home screen. Pictures in img/app are rendered by the app itself; sizes are in dp. */
 const HEAP=(()=>{const box=$("#heap"),phone=$("#phone"),view=$("#view"),inner=$("#inner"),btn=$("#sort"),opt=$("#opt");
 const B=[["summary","Сводка","Summary",[["Кольцо КБЖУ","Macro ring",212],["3 кольца дня","3 day rings",205]]],["workout","Тренировка","Workout",[["Карта мышц + план","Muscle map + plan",238],["Компактный старт","Compact start",72]]],["nutrition","Питание","Nutrition",[["Плитки 2×2","Tiles 2×2",0,"t"],["Список","List",0,"l"],["Умный свёрнутый","Smart collapsed",0,"s"]]],["track","Отслеживание","Tracking",[["Карточки","Cards",0,"t"],["Список","List",0,"l"]]],["coach","Тренер","Coach",[["Строка-совет дня","Tip of the day",56],["Карточка + чипы","Card with chips",149.5]]],["plan","План питания","Meal plan",[["Компактная полоса","Compact strip",57],["Карточка рецепта","Recipe card",105]]],["community","Сообщество","Community",[["Лента друзей","Friends strip",55],["Последний пост","Latest post",123]]]];
-const TR=[["steps","Шаги","Steps"],["water","Вода","Water"],["sleep","Сон","Sleep"],["activity","Активность","Activity"],["supplements","Добавки","Supplements"],["mood","Состояние","Condition"],["weight","Вес","Weight"],["measurements","Замеры тела","Measurements"]];
+const TR=[["steps","Шаги","Steps"],["water","Вода","Water"],["sleep","Сон","Sleep"],["activity","Активность","Activity"],["supplements","Добавки","Supplements"],["mood","Состояние","State & Mood"],["weight","Вес","Weight"],["measurements","Замеры тела","Body Measurements"]];
 const ML=[["breakfast","Завтрак","Breakfast"],["lunch","Обед","Lunch"],["dinner","Ужин","Dinner"],["snack","Перекус","Snack"]];
 const PW=390,PAD=16,CW=358,TW=173,WH=80,HEAD=120,NAV=110,TT=36,SEC=18;
 /* the state at the start */
@@ -9,7 +9,7 @@ const OPEN={nutrition:["breakfast","lunch"],track:["steps","water","sleep","acti
 const items=[],by={};/* sections made of separate cards: meals and trackers */
 const G={nutrition:[],track:[]},grp=(i)=>i.id in G,H1=(i)=>i.g==="track"?134:123;
 const {Engine,Bodies,Body,Composite,Constraint}=Matter;let rain=false,eng=null,link=null,acc=0,sayW=0,X0=0;let order=[],W=0,HH=0,VH=0,K=1,Q=.7,bx=0,byy=0,mode="wait",held=null,grab=null,cur=null,z=10,full=0,small=false;
-const img=(n)=>`<img src="img/app/${n}.webp" alt="" draggable="false">`;
+const src_=(n)=>`img/${document.documentElement.dataset.lang==="en"?"en/":""}app/${n}.webp`,img=(n)=>`<img src="${src_(n)}" alt="" draggable="false">`;
 const mk=(id,ru,en,styles,g)=>{const el=document.createElement("div");el.className="it "+(styles?"blk":"trk");el.tabIndex=0;el.setAttribute("role","button");el.dataset.id=id;const i={id,ru,en,g,b:null,styles,el,s:LOOK[id]||0,in:false,seed:Math.random(),X:new Spring(0,2,.8),Y:new Spring(0,2,.8),A:new Spring(0,1.8,.7),S:new Spring(1,2,.8),BW:new Spring(0,2,.8),BH:new Spring(0,2,.8),wait:0,v:""};if(styles)el.innerHTML=`<b class="tt">${T(ru,en)}</b><div class="pic"></div>`;else el.innerHTML='<div class="pic"></div>';el.insertAdjacentHTML("beforeend",`<button type="button" class="x" tabindex="-1" aria-label="${ru}: убрать, remove"></button>`);items.push(i);by[id]=i;return i};
 B.forEach(b=>mk(...b));ML.forEach(t=>mk(...t,null,"nutrition"));TR.forEach(t=>mk(...t,null,"track"));for(const g in G){by[g].el.classList.add("grp");by[g].in=true;by[g].el.classList.add("on")}by.nutrition.el.insertAdjacentHTML("beforeend",'<div class="ft"></div>');
 /* which picture an item shows and how big it is */
@@ -26,8 +26,9 @@ function go(i){if(i===held)return;i.X.to=i.gx;i.Y.to=i.gy;i.A.to=0;i.S.to=1;box_
 /* the size moves with the same spring as the place, so the edge that stands still really stands still */
 const box_=(i)=>{i.BW.to=i.w;i.BH.to=i.h;if(!i.BW.x||i.styles&&!grp(i)){i.BW.set(i.w);i.BH.set(i.h);dress(i)}};
 const dress=(i)=>{const w=i.BW.x.toFixed(1),h=i.BH.x.toFixed(1);if(i.dw!==w)i.el.style.width=(i.dw=w)+"px";if(i.dh!==h)i.el.style.height=(i.dh=h)+"px"};
+document.addEventListener("somaflo-lang",()=>{for(const i of items){const p=i.el.querySelector(".pic");if(i.v&&p)for(const m of p.querySelectorAll("img"))m.src=src_(i.v)}if(warm.all){warm.all.length=0;warm()}});
 /* pictures are decoded beforehand: a late one would leave an empty card for a moment */
-const warm=()=>{for(const i of items)if(!i.styles)for(const k of["t","w","l"]){const m=new Image();m.src=`img/app/${pre(i,k)}.webp`;m.decode&&m.decode().catch(()=>{});(warm.all||(warm.all=[])).push(m)}};
+const warm=()=>{for(const i of items)if(!i.styles)for(const k of["t","w","l"]){const m=new Image();m.src=src_(pre(i,k));m.decode&&m.decode().catch(()=>{});(warm.all||(warm.all=[])).push(m)}};
 /* everything that is switched off is a heap of real bodies: it falls, bumps and can be thrown */
 const CARD=2,WALL=1,wall=(x,y,w,h,o)=>Bodies.rectangle(x,y,w,h,{isStatic:true,friction:.7,collisionFilter:{category:WALL},...o});
 const edge=()=>small?W:bx-22,/* when there are many cards the heap may grow over the foot of the phone */roof=()=>small?byy+VH*K-150*K:0,ground=()=>HH-(small?12:22);
@@ -52,7 +53,7 @@ function show(i,at){if(!i.in&&i.styles)i.Y.x-=TT/2*i.S.x;i.in=true;i.el.classLis
 function hide(i,vx,vy,wait){if(grp(i)){[...G[i.id]].forEach((t,n)=>hide(t,vx,vy));return}if(!i.in)return;i.in=false;i.el.classList.remove("on","off");const l=i.g?G[i.g]:order;l.splice(l.indexOf(i.g?i:i.id),1);toBox(i);if(i.styles)i.Y.x+=TT/2*i.S.x;i.el.style.zIndex=++z;drop(i,vx??(small?(Math.random()-.5)*8:-6-Math.random()*16),vy??-3-Math.random()*7,(Math.random()-.5)*.12,wait)}
 function add(i){rise(i);show(i);if(i!==held){toInner(i);i.el.style.zIndex=1}}
 const seeIt=(i)=>{const y=clamp((i.top||0)-90,0,Math.max(0,full-(VH-HEAD)));view.scrollTo({top:y,behavior:calm?"auto":"smooth"})};
-const label=()=>{btn.innerHTML=items.every(i=>i.in)?T("Рассыпать","Scatter"):T("Добавить всё","Add everything")};
+const label=()=>{btn.innerHTML=items.every(i=>i.in)?T("Рассыпать","Scatter"):T("Добавить всё","Add all")};
 function choose(i){const g=i.g?by[i.g]:i;cur=g;opt.innerHTML=`<b>${T(g.ru,g.en)}</b><span>${g.styles.map((o,n)=>`<button type="button" data-s="${n}" aria-pressed="${n===g.s}">${T(o[0],o[1])}</button>`).join("")}</span>`;items.forEach(o=>o.el.classList.toggle("sel",o===i))}
 function style(i,n){if(i.s===n)return;i.s=n;place();choose(i)}
 opt.addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(!b||!cur)return;if(grp(cur)){if(!G[cur.id].length)OPEN[cur.id].forEach(t=>add(by[t]))}else if(!cur.in)add(cur);style(cur,+b.dataset.s);place();seeIt(cur)});
