@@ -127,3 +127,5 @@ header:before{content:"";position:absolute;z-index:-1;left:calc(var(--x)*-1);rig
 #rail:not(:hover) a[data-n="q"].on>span{opacity:0}
 #stage{overflow-x:clip}
 main,#pts{transition:opacity .25s ease}.hop main,.hop #pts{opacity:0}
+/* one column: title in one line, two lines of help, the phone, the heap */
+.nr{display:none}.wd,.nr{font-style:normal}@media(max-aspect-ratio:23/20){.say .ln_+.ln_:before{content:" "}.wd{display:none}.nr{display:inline}.say{padding-top:84px}.say h2{font-size:min(8.9vw,5.2vh,64px)}.say .ln_{display:inline;white-space:normal}.say .ln_ i{display:inline}.say p{margin:6px 0 10px;line-height:1.4}#opt{display:none}.main{height:44px;padding:0 20px;border-radius:15px;font-size:15px}}
