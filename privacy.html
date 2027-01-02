@@ -66,7 +66,7 @@
     <p>Если вы вошли в аккаунт и разрешили уведомления, телефон получает токен Firebase Cloud Messaging, который хранится на нашем сервере. Через Firebase (Google) приходят уведомления о лайках, комментариях и заявках в друзья: в них есть имя отправителя и начало комментария. Токен удаляется при выходе из аккаунта.</p>
 
     <h2><span class="n">5</span>Функции ИИ</h2>
-    <p>ИИ-ассистент, распознавание блюд по фото и разбор текстовой записи еды работают через API <b>Groq</b> на нашем сервере, а генерация иллюстративных фото для рецептов — через <b>Google Gemini API</b>. Передаётся только то, что нужно для запроса: ваше сообщение, фото блюда, текст записи или название и ингредиенты рецепта. Снимок данных дня (профиль, питание, тренировки, сон) уходит ассистенту только после вашего явного согласия, а цикл и настроение — только при отдельном согласии. Согласия можно отозвать на экране «Конфиденциальность» в профиле. Имя, почта и токены аккаунта в ИИ не передаются. Обработка запросов и хранение логов на стороне провайдеров регулируются их условиями API и настройками приватности.</p>
+    <p>ИИ-ассистент, распознавание блюд по фото и разбор текстовой записи еды работают через API <b>Groq</b> на нашем сервере, а фото блюд для рецептов и продуктов рисует <b>Cloudflare Workers AI</b> по описанию, которое составляет Groq. Передаётся только то, что нужно для запроса: ваше сообщение, фото блюда, текст записи или название и ингредиенты рецепта. Снимок данных дня (профиль, питание, тренировки, сон) уходит ассистенту только после вашего явного согласия, а цикл и настроение — только при отдельном согласии. Согласия можно отозвать на экране «Конфиденциальность» в профиле. Имя, почта и токены аккаунта в ИИ не передаются. Обработка запросов и хранение логов на стороне провайдеров регулируются их условиями API и настройками приватности.</p>
 
     <h2><span class="n">6</span>Health Connect</h2>
     <p>С вашего разрешения приложение читает из Health Connect шаги, сон и пульс, чтобы показать их в дневнике. Эти данные не продаются, не используются для рекламы и передаются только в ваш аккаунт и (при согласии) ИИ-ассистенту.</p>
@@ -74,8 +74,9 @@
     <h2><span class="n">7</span>Кто обрабатывает данные</h2>
     <ul>
       <li><b>Supabase</b> — хранение аккаунта и данных, серверы в ЕС (Ирландия).</li>
-      <li><b>Groq</b> — обработка запросов ИИ-тренера, распознавания блюд по фото и разбора текста еды.</li>
-      <li><b>Google</b> — вход через Google, Firebase Cloud Messaging, генерация фото рецептов и проверка продуктов, данные которых у пользователей разошлись (Gemini API): передаются варианты КБЖУ и фото этикеток без сведений об авторе, Google может использовать их для улучшения своих продуктов.</li>
+      <li><b>Groq</b> — обработка запросов ИИ-тренера, распознавания блюд по фото, разбора текста еды и описания блюда для генерации фото.</li>
+      <li><b>Cloudflare</b> — генерация фото блюд (Workers AI): передаётся описание блюда, составленное по его названию и ингредиентам. По условиям сервиса Cloudflare не обучает на этих запросах свои модели.</li>
+      <li><b>Google</b> — вход через Google, Firebase Cloud Messaging и проверка продуктов, данные которых у пользователей разошлись (Gemini API): передаются варианты КБЖУ и фото этикеток без сведений об авторе, Google может использовать их для улучшения своих продуктов.</li>
       <li><b>Brevo</b> — отправка писем с кодами подтверждения и сброса пароля.</li>
       <li><b>Open Food Facts</b> — поиск продукта по штрихкоду: наш сервер передаёт только номер штрихкода.</li>
     </ul>
@@ -138,7 +139,7 @@
     <p>If you are signed in and allow notifications, the phone receives a Firebase Cloud Messaging token, which is stored on our server. Notifications about likes, comments and friend requests are delivered through Firebase (Google); they contain the sender's name and the start of the comment. The token is removed when you sign out.</p>
 
     <h2><span class="n">5</span>AI features</h2>
-    <p>The AI assistant, meal photo recognition and food entry parsing use the <b>Groq</b> API through our server, while illustrative recipe photo generation uses the <b>Google Gemini API</b>. Only what the request needs is sent: your message, the meal photo, the entry text or the recipe title and ingredients. A snapshot of your day (profile, food, workouts, sleep) is sent to the assistant only after your explicit consent; cycle and mood only with a separate selection in Privacy settings. You can withdraw consent in your profile. Your name, email and account tokens are never sent to the AI. Request processing and provider log retention are governed by their API terms and privacy settings.</p>
+    <p>The AI assistant, meal photo recognition and food entry parsing use the <b>Groq</b> API through our server, while dish photos for recipes and foods are drawn by <b>Cloudflare Workers AI</b> from a description written by Groq. Only what the request needs is sent: your message, the meal photo, the entry text or the recipe title and ingredients. A snapshot of your day (profile, food, workouts, sleep) is sent to the assistant only after your explicit consent; cycle and mood only with a separate selection in Privacy settings. You can withdraw consent in your profile. Your name, email and account tokens are never sent to the AI. Request processing and provider log retention are governed by their API terms and privacy settings.</p>
 
     <h2><span class="n">6</span>Health Connect</h2>
     <p>With your permission the app reads steps, sleep and heart rate from Health Connect to show them in your diary. This data is not sold, not used for advertising, and is shared only with your account and (with consent) the AI assistant.</p>
@@ -146,8 +147,9 @@
     <h2><span class="n">7</span>Service providers</h2>
     <ul>
       <li><b>Supabase</b> — account and data storage, servers in the EU (Ireland).</li>
-      <li><b>Groq</b> — inference for the AI assistant, meal photo recognition and food entry parsing.</li>
-      <li><b>Google</b> — Sign in with Google, Firebase Cloud Messaging, recipe photo generation and the check of products users disagree about (Gemini API): nutrition variants and label photos are sent without their author, and Google may use them to improve its products.</li>
+      <li><b>Groq</b> — inference for the AI assistant, meal photo recognition, food entry parsing and the dish description for photo generation.</li>
+      <li><b>Cloudflare</b> — dish photo generation (Workers AI): a description of the dish based on its name and ingredients is sent. Under its terms Cloudflare does not use these requests to train AI models.</li>
+      <li><b>Google</b> — Sign in with Google, Firebase Cloud Messaging and the check of products users disagree about (Gemini API): nutrition variants and label photos are sent without their author, and Google may use them to improve its products.</li>
       <li><b>Brevo</b> — sending email verification and password reset codes.</li>
       <li><b>Open Food Facts</b> — product lookup by barcode: our server sends only the barcode number.</li>
     </ul>
