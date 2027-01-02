@@ -1,5 +1,12 @@
 (function () {
   var root = document.documentElement;
+  // The site moved to somaflo.github.io: links to the old address open the same page there.
+  // The files stay at the old address too, installed apps read the privacy policy from it.
+  if (location.hostname === "seekerlightori.github.io") {
+    root.style.visibility = "hidden";
+    location.replace("https://somaflo.github.io" + location.pathname.replace(/^\/somaflo-site/, "") + location.search + location.hash);
+    return;
+  }
   var saved = null;
   try { saved = localStorage.getItem("somaflo-lang"); } catch (e) { /* storage blocked */ }
   // A broken stored value hid both language blocks (audit 27.11, part 2, L-6).
